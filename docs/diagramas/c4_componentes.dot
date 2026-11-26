@@ -1,0 +1,42 @@
+digraph C4Componentes {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.35, ranksep=0.65, pad=0.3, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, margin="0.15,0.08"];
+  edge  [fontname="Helvetica", fontsize=8, color="#444444"];
+
+  subgraph cluster_api { label="API Roteirize [Contêiner] — monólito modular"; style="dashed,rounded"; color="#438DD5"; fontname="Helvetica-Bold"; fontcolor="#2E6DA4";
+    raiz [label="Raiz de composição\ncontainer.py + main.py\n(injeção de dependências)", fillcolor="#D9D9D9", fontcolor="black"];
+    subgraph cluster_mod { label="Módulos de negócio (particionados por domínio)"; style="rounded"; color="#85BBF0"; fontcolor="#2E6DA4";
+      identidade [label="Identidade\n[Componente]\ncadastro, login, token", fillcolor="#85BBF0"];
+      destinos [label="Destinos\n[Componente]\ncatálogo e pontos de interesse", fillcolor="#85BBF0"];
+      roteiros [label="Roteiros\n[Componente]\nmotor de roteiros inteligentes", fillcolor="#3B7DD8", fontcolor="white"];
+      reservas [label="Reservas\n[Componente]\nsaga hospedagem + pagamento", fillcolor="#85BBF0"];
+      notificacoes [label="Notificações\n[Componente]\nassinante de eventos", fillcolor="#85BBF0"];
+    }
+    barramento [label="Barramento de eventos\n[compartilhado/eventos.py]", fillcolor="#F6D58E"];
+    subgraph cluster_int { label="Integrações (adaptadores + camada anticorrupção + resiliência)"; style="rounded"; color="#999999"; fontcolor="#666666";
+      a_clima [label="Clima\nOpenWeather | simulado", fillcolor="#E0E0E0"];
+      a_lug [label="Lugares\nOpenTripMap | local", fillcolor="#E0E0E0"];
+      a_rot [label="Rotas\nOSRM | estimativa", fillcolor="#E0E0E0"];
+      a_ia [label="Narrativa\nLLM | modelo de texto", fillcolor="#E0E0E0"];
+      a_hosp [label="Hospedagem", fillcolor="#E0E0E0"];
+      a_pag [label="Pagamento", fillcolor="#E0E0E0"];
+      a_not [label="Canal de notificação", fillcolor="#E0E0E0"];
+    }
+  }
+
+  roteiros -> destinos [label="ConsultaDestinos\n(síncrono, contrato)"];
+  reservas -> roteiros [label="ConsultaRoteiros\n(síncrono, contrato)"];
+  notificacoes -> identidade [label="ConsultaUsuarios"];
+  roteiros -> barramento [label="publica RoteiroGerado", style=dashed, color="#B8860B"];
+  reservas -> barramento [label="publica ReservaConfirmada", style=dashed, color="#B8860B"];
+  barramento -> notificacoes [label="entrega (assíncrono)", style=dashed, color="#B8860B"];
+
+  a_clima -> roteiros [label="implementa\nProvedorClima", arrowhead=onormal, style=dotted];
+  a_rot -> roteiros [label="implementa\nProvedorRotas", arrowhead=onormal, style=dotted];
+  a_ia -> roteiros [label="implementa\nProvedorNarrativa", arrowhead=onormal, style=dotted];
+  a_lug -> destinos [label="implementa\nProvedorLugares", arrowhead=onormal, style=dotted];
+  a_hosp -> reservas [label="implementa\nProvedorHospedagem", arrowhead=onormal, style=dotted];
+  a_pag -> reservas [label="implementa\nGatewayPagamento", arrowhead=onormal, style=dotted];
+  a_not -> notificacoes [label="implementa\nCanalNotificacao", arrowhead=onormal, style=dotted];
+  raiz -> identidade [lhead=cluster_mod, style=dotted, color="#777777", label="cria e injeta\ndependências"];
+}

@@ -1,0 +1,22 @@
+digraph C4Conteineres {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.45, ranksep=0.8, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor="white", fontsize=10, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=8.5, color="#555555"];
+
+  viajante [label="Viajante\n[Pessoa]", fillcolor="#08427B"];
+  subgraph cluster_sis { label="Roteirize [Sistema]"; style="dashed,rounded"; color="#1168BD"; fontcolor="#1168BD"; fontname="Helvetica-Bold";
+    spa [label="Aplicativo Web/Mobile\n[Contêiner: React / Flutter]\n\nInterface do viajante", fillcolor="#438DD5"];
+    api [label="API Roteirize\n[Contêiner: Python + FastAPI]\n\nMonólito modular:\nidentidade, destinos, roteiros,\nreservas, notificações", fillcolor="#438DD5", width=2.6];
+    db  [label="Banco de dados\n[PostgreSQL]\n\nUm schema por módulo", fillcolor="#438DD5", shape=cylinder];
+    cache [label="Cache\n[Redis]\n\nPrevisões e pontos (TTL)", fillcolor="#438DD5", shape=cylinder];
+    broker [label="Broker de eventos\n[RabbitMQ — produção]\n(em memória no protótipo)", fillcolor="#438DD5"];
+  }
+  ext [label="Sistemas externos\n(clima, lugares, rotas, LLM,\nhospedagem, pagamento, e-mail)", fillcolor="#8C8C8C"];
+
+  viajante -> spa [label="Usa"];
+  spa -> api [label="REST/JSON (HTTPS)"];
+  api -> db [label="SQL"];
+  api -> cache [label="get/set"];
+  api -> broker [label="publica / consome\neventos de domínio"];
+  api -> ext [label="REST via adaptadores\n(cache + disjuntor + fallback)"];
+}

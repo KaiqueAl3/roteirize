@@ -1,0 +1,27 @@
+digraph C4Contexto {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.5, ranksep=0.9, pad=0.3, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor="white", fontsize=11, margin="0.2,0.12"];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555", fontcolor="#333333"];
+
+  viajante [label="Viajante\n[Pessoa]\n\nPlaneja viagens, gera roteiros\ne reserva hospedagem", fillcolor="#08427B", shape=box];
+  sistema  [label="Roteirize\n[Sistema de software]\n\nGera roteiros inteligentes por perfil,\norçamento e clima; reserva hospedagem", fillcolor="#1168BD", width=3.2];
+
+  subgraph cluster_ext { label="Sistemas externos"; style="dashed"; color="#999999"; fontcolor="#666666"; fontname="Helvetica";
+    clima [label="OpenWeather\n[Externo]\nPrevisão do tempo", fillcolor="#8C8C8C"];
+    lugares [label="OpenTripMap\n[Externo]\nPontos turísticos", fillcolor="#8C8C8C"];
+    rotas [label="OSRM\n[Externo]\nTempo de deslocamento", fillcolor="#8C8C8C"];
+    ia [label="Provedor de LLM\n[Externo]\nNarrativa do roteiro", fillcolor="#8C8C8C"];
+    hosp [label="Fornecedor de hospedagem\n[Externo]\nOfertas e bloqueios", fillcolor="#8C8C8C"];
+    pag [label="Gateway de pagamento\n[Externo]\nCobrança", fillcolor="#8C8C8C"];
+    mail [label="E-mail / Push\n[Externo]\nNotificações", fillcolor="#8C8C8C"];
+  }
+  viajante -> sistema [label="Usa (HTTPS)"];
+  sistema -> clima [label="Consulta previsão\n(REST/JSON)"];
+  sistema -> lugares [label="Busca pontos\n(REST/JSON)"];
+  sistema -> rotas [label="Calcula rotas\n(REST/JSON)"];
+  sistema -> ia [label="Gera texto\n(REST/JSON)"];
+  sistema -> hosp [label="Bloqueia/confirma\n(REST/JSON)"];
+  sistema -> pag [label="Cobra\n(REST, idempotente)"];
+  sistema -> mail [label="Envia"];
+  mail -> viajante [label="Notifica", style=dashed];
+}

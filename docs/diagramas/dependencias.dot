@@ -1,0 +1,21 @@
+digraph Dependencias {
+  graph [rankdir=BT, fontname="Helvetica", nodesep=0.6, ranksep=0.7, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#EAF2FB", color="#2E6DA4"];
+  edge  [color="#2E6DA4", fontname="Helvetica", fontsize=8];
+  compartilhado [label="compartilhado\nCa=6  Ce=0  I=0,00", fillcolor="#FFF2CC", color="#B8860B"];
+  destinos      [label="destinos\nCa=2  Ce=1  I=0,33"];
+  identidade    [label="identidade\nCa=1  Ce=1  I=0,50"];
+  roteiros      [label="roteiros\nCa=3  Ce=2  I=0,40", fillcolor="#CFE2F3"];
+  reservas      [label="reservas\nCa=2  Ce=2  I=0,50"];
+  notificacoes  [label="notificacoes\nCa=0  Ce=4  I=1,00"];
+  integracoes   [label="integracoes\nCa=0  Ce=4  I=1,00", fillcolor="#EEEEEE", color="#777777"];
+  roteiros -> destinos [label="api"];
+  reservas -> roteiros [label="api"];
+  notificacoes -> roteiros [label="api (evento)"];
+  notificacoes -> reservas [label="api (evento)"];
+  notificacoes -> identidade [label="api"];
+  integracoes -> roteiros [label="portas", style=dashed, color="#777777"];
+  integracoes -> destinos [label="portas/api", style=dashed, color="#777777"];
+  integracoes -> reservas [label="portas", style=dashed, color="#777777"];
+  {destinos identidade roteiros reservas notificacoes integracoes} -> compartilhado [color="#C9A227", arrowsize=0.6];
+}

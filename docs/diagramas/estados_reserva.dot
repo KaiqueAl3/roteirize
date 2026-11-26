@@ -1,0 +1,12 @@
+digraph Estados {
+  graph [rankdir=LR, fontname="Helvetica", pad=0.3, nodesep=0.6];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#EAF2FB", color="#2E6DA4"];
+  edge [fontname="Helvetica", fontsize=9];
+  inicio [shape=circle, label="", width=0.2, fillcolor=black];
+  PENDENTE; CONFIRMADA [fillcolor="#D9EAD3", color="#38761D"]; CANCELADA [fillcolor="#F4CCCC", color="#990000"]; EXPIRADA [fillcolor="#FCE5CD", color="#B45F06"];
+  inicio -> PENDENTE [label="bloquear quarto\n(expira em 15 min)"];
+  PENDENTE -> CONFIRMADA [label="pagamento aprovado\ne agora < expira_em"];
+  PENDENTE -> CANCELADA [label="pagamento recusado\n(compensa: liberar quarto)"];
+  PENDENTE -> EXPIRADA [label="agora >= expira_em\n(compensa: liberar quarto)"];
+  CONFIRMADA -> CANCELADA [label="cancelamento"];
+}
